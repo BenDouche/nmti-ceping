@@ -1,0 +1,329 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* 海报/导出子树专用：自托管中文字体（同源，避免 html-to-image 的 CORS taint） */
+@font-face {
+  font-family: "NMTI Sans";
+  src: url("/fonts/noto-sans-sc-400.woff") format("woff");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "NMTI Sans";
+  src: url("/fonts/noto-sans-sc-900.woff") format("woff");
+  font-weight: 900;
+  font-style: normal;
+  font-display: swap;
+}
+
+:root {
+  --ink: #0b0b0b;
+  --paper: #f4f1e8;
+  --warn: #f5e60a;
+  --alert: #ff5c00;
+  --hot: #e4002b;
+  --cattle: #6b4b2a;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  scroll-behavior: smooth;
+}
+
+body {
+  background-color: var(--paper);
+  color: var(--ink);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+@layer components {
+  .nmti-card {
+    @apply border-2 border-ink bg-white shadow-brutal;
+  }
+
+  .nmti-card-flat {
+    @apply border-2 border-ink bg-white;
+  }
+
+  .nmti-btn {
+    @apply inline-flex items-center justify-center gap-2 border-2 border-ink px-5 py-3 font-bold shadow-brutal transition-transform active:translate-x-[3px] active:translate-y-[3px] active:shadow-brutal-sm disabled:cursor-not-allowed disabled:opacity-50;
+  }
+
+  .nmti-btn-primary {
+    @apply nmti-btn bg-warn hover:bg-[#ffe93a];
+  }
+
+  .nmti-btn-ghost {
+    @apply nmti-btn bg-white hover:bg-paper;
+  }
+
+  .nmti-chip {
+    @apply inline-flex items-center gap-1 border-2 border-ink bg-white px-3 py-1 text-sm font-bold;
+  }
+
+  .nmti-tag {
+    @apply inline-flex items-center border-2 border-ink bg-white px-3 py-1 text-sm font-bold;
+  }
+
+  .nmti-section-title {
+    @apply font-display text-3xl font-black tracking-tight sm:text-4xl;
+  }
+
+  .nmti-label {
+    @apply text-xs font-bold uppercase tracking-[0.2em] text-cattle;
+  }
+
+  .nmti-prose p {
+    @apply mb-3 leading-relaxed;
+  }
+}
+
+@layer utilities {
+  .sticker {
+    @apply inline-block border-2 border-ink bg-warn px-2 py-0.5 font-bold;
+    transform: rotate(-3deg);
+  }
+
+  .barcode {
+    background-image: repeating-linear-gradient(
+      90deg,
+      var(--ink) 0 2px,
+      transparent 2px 4px,
+      var(--ink) 4px 5px,
+      transparent 5px 9px
+    );
+  }
+
+  .paper-grid {
+    background-image:
+      linear-gradient(rgba(11, 11, 11, 0.05) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(11, 11, 11, 0.05) 1px, transparent 1px);
+    background-size: 24px 24px;
+  }
+}
+
+/* 图鉴彩蛋：挂载期间抑制原生下拉刷新，把「继续向上滑」让给彩蛋 */
+.nmti-dex-scroll {
+  overscroll-behavior-y: contain;
+}
+
+/* 彩蛋遮罩：跟随移动端动态视口高度（dvh 不支持时回退 vh），
+   避免移动端浏览器工具条吃掉底部「关闭 / 下滑也能退出」操作栏 */
+.nmti-dex-panel {
+  height: 100vh;
+  height: 100dvh;
+}
+
+/* 彩蛋退出提示按指点设备切换：触屏显示「上滑也能退出」，鼠标/触控板显示「下滑也能退出」
+   （display:none 的元素不进入无障碍树，读屏只会读到一个方向） */
+.nmti-dex-hint-touch {
+  display: none;
+}
+@media (pointer: coarse) {
+  .nmti-dex-hint-touch {
+    display: inline;
+  }
+  .nmti-dex-hint-mouse {
+    display: none;
+  }
+}
+
+/* 「下载」类按钮只在鼠标设备显示：PC 用下载按钮存图，
+   触屏（手机/平板）没有长按之外的可靠下载路径，改由「长按图片保存」引导 */
+.nmti-hover-only {
+  display: none;
+}
+@media (hover: hover) and (pointer: fine) {
+  .nmti-hover-only {
+    display: inline-flex;
+  }
+}
+
+/* 「钥匙现形」的迸射粒子：6 个轴对齐小方块沿各自方向飞散 */
+@keyframes nmti-key-spark {
+  0% {
+    opacity: 0;
+    transform: translate(0, 0) scale(0.3);
+  }
+  25% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(var(--tx), var(--ty)) scale(1);
+  }
+}
+.nmti-key-spark {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 6px;
+  height: 6px;
+  margin: -3px 0 0 -3px;
+  background-color: var(--warn);
+  animation: nmti-key-spark 700ms ease-out forwards;
+}
+
+/* 半成品页：极轻微的信号不稳闪烁，暗示「没渲染完整」 */
+@keyframes nmti-glitch {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  91% {
+    opacity: 1;
+  }
+  92% {
+    opacity: 0.78;
+  }
+  93% {
+    opacity: 1;
+  }
+  97% {
+    opacity: 0.88;
+  }
+  98% {
+    opacity: 1;
+  }
+}
+
+.nmti-dex-glitch {
+  animation: nmti-glitch 4s steps(1, end) infinite;
+}
+
+/* 进入：施工区自顶部降下（从上往下），盖住正常页面 */
+@keyframes nmti-dex-enter {
+  from {
+    transform: translateY(-100%);
+  }
+  to {
+    transform: translateY(0);
+  }
+}
+
+.nmti-dex-enter {
+  animation: nmti-dex-enter 460ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* 退出：向上收回并淡出，再回图鉴 */
+@keyframes nmti-dex-leave {
+  from {
+    opacity: 1;
+    transform: translateY(0);
+  }
+  to {
+    opacity: 0;
+    transform: translateY(-12%);
+  }
+}
+
+.nmti-dex-leave {
+  animation: nmti-dex-leave 240ms ease-in both;
+  pointer-events: none;
+}
+
+/* 施工区顶部警示条 */
+.nmti-dex-hazard {
+  background-image: repeating-linear-gradient(
+    45deg,
+    var(--warn) 0 12px,
+    var(--ink) 12px 24px
+  );
+}
+
+/* 断裂线纹理：两行错位的虚线，模拟内容在此处被截断 */
+.nmti-dex-tear {
+  background-image:
+    repeating-linear-gradient(90deg, var(--paper) 0 4px, transparent 4px 10px),
+    repeating-linear-gradient(90deg, var(--paper) 0 2px, transparent 2px 14px);
+  background-size: 100% 42%, 100% 42%;
+  background-position: 0 0, 12px 100%;
+  background-repeat: no-repeat;
+  opacity: 0.45;
+}
+
+/* 刚被彩蛋点亮的卡片：一次性放大 + 黄色外环收束 */
+@keyframes nmti-pop {
+  0% {
+    transform: scale(1);
+    box-shadow:
+      0 0 0 0 rgba(245, 230, 10, 0.9),
+      6px 6px 0 #0b0b0b;
+  }
+  40% {
+    transform: scale(1.05);
+    box-shadow:
+      0 0 0 6px rgba(245, 230, 10, 0.65),
+      6px 6px 0 #0b0b0b;
+  }
+  100% {
+    transform: scale(1);
+    box-shadow:
+      0 0 0 0 rgba(245, 230, 10, 0),
+      6px 6px 0 #0b0b0b;
+  }
+}
+
+.nmti-unlock-pop {
+  animation: nmti-pop 600ms ease-out;
+}
+
+/* NMTI logo 逐个脉冲 loading：四格依次放大再回落（峰值按 25% 周期错开），1.4s 循环。
+   缩放以每格自身包围盒中心为原点，故各格不会整体位移。
+   系统「减少动效」偏好由下方全局规则统一收敛（动画时长归零，停在 scale(1)）。 */
+@keyframes nmti-load-pulse {
+  0% {
+    transform: scale(1);
+  }
+  12.5% {
+    transform: scale(1.22);
+  }
+  25%,
+  100% {
+    transform: scale(1);
+  }
+}
+
+.nmti-load-tile {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: nmti-load-pulse 1.4s ease-in-out infinite;
+}
+
+@media print {
+  .no-print {
+    display: none;
+  }
+}
+
+/* 无障碍：键盘焦点始终可见（页面硬阴影风格里默认 outline 会被吃掉） */
+:focus-visible {
+  outline: 3px solid var(--hot);
+  outline-offset: 2px;
+}
+
+a,
+button,
+[role="button"] {
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* 尊重系统「减少动效」偏好 */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

@@ -1,0 +1,23 @@
+node_modules
+.next
+out
+build
+.DS_Store
+*.pem
+npm-debug.log*
+.env*
+!.env.example
+.vercel
+*.tsbuildinfo
+next-env.d.ts
+test-results
+playwright-report
+tests/e2e/__screenshots__
+coverage
+.idea
+
+# 内部工作区与运维资料，不对外发布
+.trae/
+deploy/
+scripts/deploy/
+scripts/social/
